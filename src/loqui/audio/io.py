@@ -68,3 +68,23 @@ def write_wav(path: PathLike, waveform: Waveform, sample_rate: int) -> None:
         wf.setsampwidth(2)
         wf.setframerate(int(sample_rate))
         wf.writeframes(ints.tobytes())
+
+
+def to_mono(samples: np.ndarray) -> Waveform:
+    """Average channels down to a 1-D mono waveform."""
+    data = np.asarray(samples, dtype=np.float64)
+    if data.ndim == 1:
+        return data
+    return data.mean(axis=1)
+
+
+def peak_normalize(waveform: Waveform, target_peak: float = 0.95) -> Waveform:
+    """Scale so the largest absolute sample equals ``target_peak``.
+
+    A silent signal is returned unchanged to avoid dividing by zero.
+    """
+    data = np.asarray(waveform, dtype=np.float64)
+    peak = float(np.max(np.abs(data))) if data.size else 0.0
+    if peak == 0.0:
+        return data
+    return data * (target_peak / peak)
