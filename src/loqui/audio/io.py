@@ -88,3 +88,32 @@ def peak_normalize(waveform: Waveform, target_peak: float = 0.95) -> Waveform:
     if peak == 0.0:
         return data
     return data * (target_peak / peak)
+
+
+def resample(waveform: Waveform, orig_sr: int, target_sr: int) -> Waveform:
+    """Resample a mono waveform with linear interpolation.
+
+    Linear interpolation is cheap and dependency-free. It is good enough for
+    feeding a log-mel front-end; if you need high-fidelity resampling, do it
+    upstream with a dedicated library and pass audio in at the target rate.
+    """
+    data = np.asarray(waveform, dtype=np.float64)
+    if orig_sr == target_sr or data.size == 0:
+        return data
+    if orig_sr <= 0 or target_sr <= 0:
+        raise ValueError("sample rates must be positive")
+    duration = data.shape[0] / orig_sr
+    n_out = int(round(duration * target_sr))
+    if n_out <= 0:
+        return data[:0]
+    src_idx = np.linspace(0.0, data.shape[0] - 1, num=n_out)
+    return np.interp(src_idx, np.arange(data.shape[0]), data)
+
+
+def load_audio(path: PathLike, target_sr: int = 16_000, mono: bool = True) -> Waveform:
+    """Read a WAV file and return a (mono, resampled) float waveform."""
+    samples, sr = read_wav(path)
+    waveform: Waveform = to_mono(samples) if mono else samples
+    if mono:
+        waveform = resample(waveform, sr, target_sr)
+    return waveform
