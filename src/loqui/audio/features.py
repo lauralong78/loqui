@@ -95,3 +95,29 @@ def mel_filterbank(
         falling = (right - fft_freqs) / max(right - center, 1e-9)
         fb[m - 1] = np.clip(np.minimum(rising, falling), 0.0, None)
     return fb
+
+
+def log_mel_spectrogram(
+    waveform: Waveform,
+    sample_rate: int = 16_000,
+    n_fft: int = 400,
+    hop_length: int = 160,
+    n_mels: int = 80,
+    fmin: float = 0.0,
+    fmax: Optional[float] = None,
+    power: float = 2.0,
+    log_floor: float = 1e-10,
+) -> FloatMatrix:
+    """Compute a log-mel spectrogram of shape ``(num_frames, n_mels)``.
+
+    The output is log10-compressed and clamped to an 80 dB dynamic range, which
+    keeps the features in a tidy, model-friendly numeric range.
+    """
+    mag = stft_magnitude(waveform, n_fft=n_fft, hop_length=hop_length)
+    power_spec = mag**power
+    # TODO: cache the filterbank per (n_mels, n_fft, sr) -- it is recomputed every call.
+    fb = mel_filterbank(n_mels, n_fft, sample_rate, fmin=fmin, fmax=fmax)
+    mel = power_spec @ fb.T
+    log_mel = np.log10(np.maximum(mel, log_floor))
+    log_mel = np.maximum(log_mel, log_mel.max() - 8.0)
+    return log_mel
