@@ -76,6 +76,9 @@ class WindowQFormerProjector(ModalityProjector):
         self.b_ff1 = np.zeros(self.ffn_dim)
         self.w_ff2 = glorot_uniform(rng, self.ffn_dim, d_model)
         self.b_ff2 = np.zeros(d_model)
+        # Final projection from model space to the LLM embedding dimension.
+        self.w_out = glorot_uniform(rng, d_model, output_dim)
+        self.b_out = np.zeros(output_dim)
 
     @property
     def input_dim(self) -> int:
@@ -83,8 +86,7 @@ class WindowQFormerProjector(ModalityProjector):
 
     @property
     def output_dim(self) -> int:
-        # Until the output projection lands, tokens stay in model space.
-        return self.d_model
+        return self._output_dim
 
     def _cross_attention(self, query: FloatMatrix, context: FloatMatrix) -> FloatMatrix:
         dh = self.d_model // self.num_heads
@@ -104,15 +106,19 @@ class WindowQFormerProjector(ModalityProjector):
         return layer_norm(x + ff)
 
     def _window_starts(self, n_frames: int) -> range:
-        """Start indices of (possibly overlapping) analysis windows."""
+        """Start indices of (possibly overlapping) analysis windows.
+
+        Striding continues until the whole sequence is covered, so the trailing
+        (possibly short) window is never silently dropped.
+        """
         if n_frames <= self.window_frames:
             return range(1)  # a single window covers everything
-        last_start = n_frames - self.window_frames
-        return range(0, last_start + 1, self.stride_frames)
+        return range(0, n_frames, self.stride_frames)
 
     def project(self, features: FloatMatrix) -> FloatMatrix:
         tokens = [
             self._block(features[start : start + self.window_frames])
             for start in self._window_starts(features.shape[0])
         ]
-        return np.concatenate(tokens, axis=0)
+        speech_tokens = np.concatenate(tokens, axis=0)
+        return linear(speech_tokens, self.w_out, self.b_out)
