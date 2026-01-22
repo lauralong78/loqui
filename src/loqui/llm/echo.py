@@ -82,3 +82,42 @@ class EchoLM(LanguageModel):
         if inputs_embeds.shape[0] == 0:
             return np.zeros(self._embed_dim)
         return np.tanh(inputs_embeds.mean(axis=0) @ self.w_h)
+
+    def _greedy_decode(self, inputs_embeds: FloatMatrix, max_new_tokens: int) -> List[str]:
+        """Greedily emit vocab words from the untrained tied head.
+
+        The output is deterministic but meaningless -- it merely demonstrates
+        that generation is conditioned on the fused (speech + text) embeddings.
+        """
+        vocab_embeds = np.stack([self._token_embedding(w) for w in self.vocab])
+        hidden = self.context_vector(inputs_embeds)
+        words: List[str] = []
+        for _ in range(max_new_tokens):
+            scores = vocab_embeds @ hidden
+            choice = int(np.argmax(scores))
+            words.append(self.vocab[choice])
+            hidden = np.tanh(vocab_embeds[choice] @ self.w_h + 0.5 * hidden)
+        return words
+
+    def generate(
+        self,
+        inputs_embeds: FloatMatrix,
+        *,
+        attention_mask: Optional[FloatMatrix] = None,
+        max_new_tokens: int = 32,
+        prompt_text: Optional[str] = None,
+    ) -> GenerationOutput:
+        if self.reflect:
+            n_tokens = int(inputs_embeds.shape[0])
+            question = (prompt_text or "").strip()
+            text = (
+                f"[echo-lm] processed a {n_tokens}-token multimodal prompt. "
+                "EchoLM is a mock backend and does not answer questions; install "
+                'the "hf" extra and use a real LLM for a substantive response'
+            )
+            if question:
+                text += f' to: "{question}"'
+            return GenerationOutput(text=text, token_ids=[])
+
+        words = self._greedy_decode(inputs_embeds, max_new_tokens)
+        return GenerationOutput(text=" ".join(words), token_ids=[])
