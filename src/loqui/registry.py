@@ -48,4 +48,39 @@ ENCODERS: "Registry" = Registry("encoder")
 PROJECTORS: "Registry" = Registry("projector")
 LANGUAGE_MODELS: "Registry" = Registry("language_model")
 
-__all__ = ["Registry", "ENCODERS", "PROJECTORS", "LANGUAGE_MODELS"]
+_BUILTINS_REGISTERED = False
+
+
+def register_builtins() -> None:
+    """Register the dependency-light components that ship with loqui.
+
+    Imports are deferred to call time so the registry module itself stays
+    cheap to import and free of import cycles. Optional backends (Whisper,
+    transformers) register themselves when their module is imported.
+    """
+    global _BUILTINS_REGISTERED
+    if _BUILTINS_REGISTERED:
+        return
+    from loqui.encoders.logmel import LogMelEncoder
+    from loqui.llm.echo import EchoLM
+    from loqui.projectors.linear import LinearProjector
+    from loqui.projectors.mlp import MLPProjector
+    from loqui.projectors.qformer import WindowQFormerProjector
+
+    ENCODERS.register("logmel", LogMelEncoder)
+    PROJECTORS.register("linear", LinearProjector)
+    PROJECTORS.register("mlp", MLPProjector)
+    PROJECTORS.register("qformer", WindowQFormerProjector)
+    LANGUAGE_MODELS.register("echo", EchoLM)
+    _BUILTINS_REGISTERED = True
+
+
+register_builtins()
+
+__all__ = [
+    "Registry",
+    "ENCODERS",
+    "PROJECTORS",
+    "LANGUAGE_MODELS",
+    "register_builtins",
+]
