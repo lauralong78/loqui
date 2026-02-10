@@ -7,8 +7,10 @@ pipeline lands alongside the pipeline itself.
 
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any, Dict
+from pathlib import Path
+from typing import TYPE_CHECKING, Any, Dict, Union
 
 from loqui.prompt import DEFAULT_PROMPT_TEMPLATE, SPEECH_PLACEHOLDER
 
@@ -85,3 +87,24 @@ def build_pipeline(config: PipelineConfig) -> "SpeechQAPipeline":
 def pipeline_from_dict(spec: Dict[str, Any]) -> "SpeechQAPipeline":
     """Build a pipeline directly from a plain dict spec."""
     return build_pipeline(PipelineConfig.from_dict(spec))
+
+
+def load_config(path: Union[str, Path]) -> PipelineConfig:
+    """Load a :class:`PipelineConfig` from a JSON or YAML file.
+
+    JSON is handled with the standard library. YAML requires PyYAML (the
+    optional ``yaml`` extra) and raises a clear error if it is missing.
+    """
+    path = Path(path)
+    text = path.read_text(encoding="utf-8")
+    if path.suffix.lower() in {".yaml", ".yml"}:
+        try:
+            import yaml
+        except ImportError as exc:  # pragma: no cover - exercised only without PyYAML
+            raise ImportError(
+                "YAML configs need PyYAML. Install it with `pip install loqui[yaml]`."
+            ) from exc
+        data = yaml.safe_load(text)
+    else:
+        data = json.loads(text)
+    return PipelineConfig.from_dict(data)
