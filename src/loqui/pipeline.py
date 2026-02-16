@@ -11,7 +11,8 @@ real causal LM (the ``hf`` extra), with no code changes.
 
 from __future__ import annotations
 
-from typing import Optional, Union
+from pathlib import Path
+from typing import TYPE_CHECKING, Optional, Union
 
 import numpy as np
 
@@ -21,6 +22,9 @@ from loqui.llm.base import GenerationOutput, LanguageModel
 from loqui.projectors.base import ModalityProjector
 from loqui.prompt.template import PromptTemplate
 from loqui.types import Waveform
+
+if TYPE_CHECKING:
+    from loqui.config import PipelineConfig
 
 
 class SpeechQAPipeline:
@@ -48,6 +52,26 @@ class SpeechQAPipeline:
         self.projector = projector
         self.llm = llm
         self.template = template or PromptTemplate()
+
+    @classmethod
+    def from_config(
+        cls, config: "Union[PipelineConfig, dict, str, Path]"
+    ) -> "SpeechQAPipeline":
+        """Build a pipeline from a config object, dict, or JSON/YAML file path."""
+        from loqui.config import (
+            PipelineConfig,
+            build_pipeline,
+            load_config,
+            pipeline_from_dict,
+        )
+
+        if isinstance(config, (str, Path)):
+            return build_pipeline(load_config(config))
+        if isinstance(config, PipelineConfig):
+            return build_pipeline(config)
+        if isinstance(config, dict):
+            return pipeline_from_dict(config)
+        raise TypeError(f"cannot build a pipeline from {type(config).__name__}")
 
     def generate(
         self,
