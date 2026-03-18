@@ -58,3 +58,22 @@ def test_load_audio_resamples_to_target(tmp_path):
     wave = load_audio(path, target_sr=16_000)
     assert wave.ndim == 1
     assert abs(wave.shape[0] - 0.2 * 16_000) <= 2
+
+
+def test_write_clips_out_of_range(tmp_path):
+    # samples beyond [-1, 1] must be clipped, not wrapped around
+    path = tmp_path / "loud.wav"
+    write_wav(path, np.array([2.0, -2.0, 0.0]), 16_000)
+    samples, _ = read_wav(path)
+    assert samples.max() <= 1.0
+    assert samples.min() >= -1.0
+
+
+def test_resample_empty_is_empty():
+    out = resample(np.zeros(0), 8_000, 16_000)
+    assert out.shape == (0,)
+
+
+def test_resample_same_rate_is_noop():
+    wave = _sine(100.0, 16_000, 0.1)
+    np.testing.assert_array_equal(resample(wave, 16_000, 16_000), wave)
