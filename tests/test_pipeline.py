@@ -58,3 +58,12 @@ def test_qformer_pipeline_runs():
     pipe = SpeechQAPipeline(enc, proj, llm)
     out = pipe.generate(_sine(seconds=0.8), "describe the audio")
     assert isinstance(out.text, str) and len(out.text) > 0
+
+
+def test_fresh_pipelines_agree_across_runs():
+    # Two independently constructed pipelines must give identical answers --
+    # nothing leaks global RNG state between them.
+    wave = _sine()
+    out_a = _linear_pipeline().answer(wave, "what is said?")
+    out_b = _linear_pipeline().answer(wave, "what is said?")
+    assert out_a == out_b
