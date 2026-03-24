@@ -50,3 +50,16 @@ def test_evaluate_aggregates():
 def test_evaluate_length_mismatch_raises():
     with pytest.raises(ValueError):
         evaluate(["a"], ["a", "b"])
+
+
+def test_f1_is_case_and_article_insensitive():
+    assert token_f1("The Cat", "cat") == pytest.approx(1.0)
+    assert token_f1("A dog and the cat", "dog cat") == pytest.approx(1.0)
+
+
+def test_normalize_collapses_whitespace():
+    assert normalize_text("  hello   world  ") == "hello world"
+
+
+def test_exact_match_punctuation_only_differs():
+    assert exact_match("yes!", "yes") == 1.0
