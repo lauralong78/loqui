@@ -34,6 +34,8 @@ def frame_signal(
     centred on sample ``t * hop_length`` (the librosa convention).
     """
     data = np.asarray(waveform, dtype=np.float64)
+    if data.size == 0:
+        return np.zeros((0, frame_length))
     if center:
         pad = frame_length // 2
         data = np.pad(data, pad, mode="reflect") if data.size > pad else np.pad(data, pad)
