@@ -16,8 +16,8 @@ from typing import TYPE_CHECKING, Optional, Union
 
 import numpy as np
 
+from loqui.embedding_merge import merge_embeddings
 from loqui.encoders.base import SpeechEncoder
-from loqui.fusion import merge_embeddings
 from loqui.llm.base import GenerationOutput, LanguageModel
 from loqui.projectors.base import ModalityProjector
 from loqui.prompt.template import PromptTemplate
