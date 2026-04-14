@@ -23,9 +23,7 @@ def _build_pipeline(config: Optional[str]):
 
 def cmd_ask(args: argparse.Namespace) -> int:
     pipeline = _build_pipeline(args.config)
-    answer = pipeline.answer_file(
-        args.audio, args.question, max_new_tokens=args.max_new_tokens
-    )
+    answer = pipeline.answer_file(args.audio, args.question, max_new_tokens=args.max_new_tokens)
     print(answer)
     return 0
 

@@ -27,10 +27,42 @@ from loqui.utils.seeding import default_rng
 # A small word list the greedy decoder can emit from. It is deliberately generic
 # -- EchoLM produces word-salad, not answers.
 DEFAULT_VOCAB = [
-    "the", "a", "is", "of", "and", "to", "in", "it", "that", "this",
-    "speech", "audio", "sound", "voice", "question", "answer", "yes", "no",
-    "maybe", "model", "token", "signal", "frame", "word", "language", "hello",
-    "i", "heard", "you", "said", "about", "what", "who", "where", "when", "how",
+    "the",
+    "a",
+    "is",
+    "of",
+    "and",
+    "to",
+    "in",
+    "it",
+    "that",
+    "this",
+    "speech",
+    "audio",
+    "sound",
+    "voice",
+    "question",
+    "answer",
+    "yes",
+    "no",
+    "maybe",
+    "model",
+    "token",
+    "signal",
+    "frame",
+    "word",
+    "language",
+    "hello",
+    "i",
+    "heard",
+    "you",
+    "said",
+    "about",
+    "what",
+    "who",
+    "where",
+    "when",
+    "how",
 ]
 
 
@@ -65,9 +97,7 @@ class EchoLM(LanguageModel):
         if cached is None:
             digest = hashlib.md5(f"{self.seed}:{token}".encode()).hexdigest()
             local_seed = int(digest[:8], 16)
-            cached = default_rng(local_seed).normal(size=self._embed_dim) / np.sqrt(
-                self._embed_dim
-            )
+            cached = default_rng(local_seed).normal(size=self._embed_dim) / np.sqrt(self._embed_dim)
             self._embed_cache[token] = cached
         return cached
 

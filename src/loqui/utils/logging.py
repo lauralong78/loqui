@@ -17,9 +17,7 @@ def get_logger(name: str = "loqui") -> logging.Logger:
     logger = logging.getLogger(name)
     if not _CONFIGURED:
         handler = logging.StreamHandler()
-        handler.setFormatter(
-            logging.Formatter("%(asctime)s %(name)s %(levelname)s %(message)s")
-        )
+        handler.setFormatter(logging.Formatter("%(asctime)s %(name)s %(levelname)s %(message)s"))
         logger.addHandler(handler)
         logger.setLevel(logging.INFO)
         logger.propagate = False

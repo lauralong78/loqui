@@ -44,9 +44,7 @@ class LinearProjector(ModalityProjector):
             if weight is not None
             else glorot_uniform(rng, effective_in, output_dim)
         )
-        self.bias = (
-            np.asarray(bias, dtype=np.float64) if bias is not None else np.zeros(output_dim)
-        )
+        self.bias = np.asarray(bias, dtype=np.float64) if bias is not None else np.zeros(output_dim)
 
     @property
     def input_dim(self) -> int:

@@ -28,9 +28,7 @@ class Registry(Generic[T]):
             return self._factories[name]
         except KeyError:
             known = ", ".join(sorted(self._factories)) or "<none>"
-            raise KeyError(
-                f"unknown {self._kind} '{name}'. Registered: {known}"
-            ) from None
+            raise KeyError(f"unknown {self._kind} '{name}'. Registered: {known}") from None
 
     def create(self, name: str, **kwargs: object) -> T:
         return self.get(name)(**kwargs)

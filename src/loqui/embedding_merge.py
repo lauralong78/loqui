@@ -51,9 +51,7 @@ def merge_embeddings(
         Callable turning a text span into ``(num_tokens, embed_dim)`` embeddings.
     """
     if speech_tokens.size and speech_tokens.shape[1] != embed_dim:
-        raise ValueError(
-            f"speech tokens have dim {speech_tokens.shape[1]}, expected {embed_dim}"
-        )
+        raise ValueError(f"speech tokens have dim {speech_tokens.shape[1]}, expected {embed_dim}")
 
     rows: List[FloatMatrix] = []
     n_speech = 0
@@ -64,9 +62,7 @@ def merge_embeddings(
             if emb.shape[0] == 0:
                 continue
             if emb.shape[1] != embed_dim:
-                raise ValueError(
-                    f"text embeddings have dim {emb.shape[1]}, expected {embed_dim}"
-                )
+                raise ValueError(f"text embeddings have dim {emb.shape[1]}, expected {embed_dim}")
             rows.append(emb)
             n_text += emb.shape[0]
         elif seg.kind == "speech":
