@@ -17,7 +17,7 @@ from __future__ import annotations
 __all__ = ["ProjectorTrainer", "TorchLinearProjector", "TorchMLPProjector"]
 
 
-def __getattr__(name: str):  # pragma: no cover - thin lazy re-export
+def __getattr__(name: str) -> object:  # pragma: no cover - thin lazy re-export
     if name in {"TorchLinearProjector", "TorchMLPProjector"}:
         from loqui.train import torch_projectors
 

@@ -45,7 +45,7 @@ class WhisperEncoder(SpeechEncoder):
         return self._dim
 
     def encode(self, waveform: Waveform, sample_rate: int) -> EncoderOutput:
-        wave = np.asarray(waveform, dtype=np.float64)
+        wave: Waveform = np.asarray(waveform, dtype=np.float64)
         if wave.ndim == 2:
             wave = to_mono(wave)
         if sample_rate != self.sample_rate:
