@@ -1,0 +1,3 @@
+{"audio": "clip1.wav", "question": "what is being said?", "answer": "hello there"}
+{"audio": "clip2.wav", "question": "who is speaking?", "answer": "a single speaker"}
+{"audio": "clip3.wav", "question": "what language is this?", "answer": "english"}
