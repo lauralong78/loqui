@@ -1,5 +1,10 @@
 # loqui
 
+[![CI](https://github.com/lauralong78/loqui/actions/workflows/ci.yml/badge.svg)](https://github.com/lauralong78/loqui/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/lauralong78/loqui/actions/workflows/codeql.yml/badge.svg)](https://github.com/lauralong78/loqui/actions/workflows/codeql.yml)
+[![Python](https://img.shields.io/badge/python-3.9%E2%80%933.12-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+
 **Connect speech encoders to large language models for spoken-language
 understanding and speech question answering.**
 
