@@ -20,6 +20,14 @@ loqui = "loqui.cli:main"
 yaml = [
     "PyYAML>=6.0",
 ]
+torch = [
+    "torch>=2.0",
+]
+hf = [
+    "torch>=2.0",
+    "transformers>=4.40",
+    "soundfile>=0.12",
+]
 dev = [
     "pytest>=7.0",
     "pytest-cov>=4.0",
