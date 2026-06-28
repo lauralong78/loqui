@@ -60,3 +60,38 @@ def stft_magnitude(
     windowed = frames * hann_window(n_fft)[None, :]
     spectrum = np.fft.rfft(windowed, n=n_fft, axis=1)
     return np.abs(spectrum)
+
+
+def hz_to_mel(hz: np.ndarray) -> np.ndarray:
+    """Convert Hertz to the HTK mel scale."""
+    return 2595.0 * np.log10(1.0 + np.asarray(hz, dtype=np.float64) / 700.0)
+
+
+def mel_to_hz(mel: np.ndarray) -> np.ndarray:
+    """Inverse of :func:`hz_to_mel`."""
+    return 700.0 * (10.0 ** (np.asarray(mel, dtype=np.float64) / 2595.0) - 1.0)
+
+
+def mel_filterbank(
+    n_mels: int,
+    n_fft: int,
+    sample_rate: int,
+    fmin: float = 0.0,
+    fmax: Optional[float] = None,
+) -> FloatMatrix:
+    """Triangular mel filterbank of shape ``(n_mels, n_fft // 2 + 1)``."""
+    if fmax is None:
+        fmax = sample_rate / 2.0
+    n_freqs = n_fft // 2 + 1
+    fft_freqs = np.linspace(0.0, sample_rate / 2.0, n_freqs)
+
+    mel_points = np.linspace(hz_to_mel(fmin), hz_to_mel(fmax), n_mels + 2)
+    hz_points = mel_to_hz(mel_points)
+
+    fb = np.zeros((n_mels, n_freqs))
+    for m in range(1, n_mels + 1):
+        left, center, right = hz_points[m - 1], hz_points[m], hz_points[m + 1]
+        rising = (fft_freqs - left) / max(center - left, 1e-9)
+        falling = (right - fft_freqs) / max(right - center, 1e-9)
+        fb[m - 1] = np.clip(np.minimum(rising, falling), 0.0, None)
+    return fb
