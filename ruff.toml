@@ -17,6 +17,13 @@ select = [
 ]
 ignore = [
     "E501",  # line length is handled by the formatter
+    # This is a py39 codebase that uses explicit typing.Optional/Tuple/Dict and
+    # string forward refs; keep them rather than churn to PEP 604/585 syntax.
+    "UP006",
+    "UP007",
+    "UP035",
+    "UP037",
+    "UP045",
 ]
 
 [lint.per-file-ignores]
