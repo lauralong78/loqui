@@ -32,7 +32,8 @@ def test_fit_recovers_known_linear_map():
     rng = default_rng(0)
     true_w = rng.normal(size=(80, 32))
     true_b = rng.normal(size=32)
-    feats = [rng.normal(size=(15, 80)), rng.normal(size=(9, 80))]
+    # Need an overdetermined system (rows >> 80 + 1) to recover the map exactly.
+    feats = [rng.normal(size=(120, 80)), rng.normal(size=(100, 80))]
     targets = [f @ true_w + true_b for f in feats]
 
     proj = LinearProjector(input_dim=80, output_dim=32)
