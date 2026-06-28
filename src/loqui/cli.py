@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import argparse
+import json
+from pathlib import Path
 from typing import Optional, Sequence
 
 from loqui.version import __version__
@@ -27,6 +29,37 @@ def cmd_ask(args: argparse.Namespace) -> int:
     return 0
 
 
+def cmd_info(args: argparse.Namespace) -> int:
+    from loqui.registry import ENCODERS, LANGUAGE_MODELS, PROJECTORS
+
+    print(f"loqui {__version__}")
+    print("encoders:   " + ", ".join(ENCODERS.names()))
+    print("projectors: " + ", ".join(PROJECTORS.names()))
+    print("llms:       " + ", ".join(LANGUAGE_MODELS.names()))
+    return 0
+
+
+def cmd_eval(args: argparse.Namespace) -> int:
+    from loqui.datasets import SQADataset
+    from loqui.metrics import evaluate
+
+    pipeline = _build_pipeline(args.config)
+    manifest = Path(args.manifest)
+    dataset = SQADataset.from_jsonl(manifest)
+
+    predictions, references = [], []
+    for example in dataset:
+        audio_path = Path(example.audio)
+        if not audio_path.is_absolute():
+            audio_path = manifest.parent / audio_path
+        predictions.append(pipeline.answer_file(str(audio_path), example.question))
+        references.append(example.answer)
+
+    scores = evaluate(predictions, references)
+    print(json.dumps(scores, indent=2))
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="loqui",
@@ -41,6 +74,14 @@ def build_parser() -> argparse.ArgumentParser:
     ask.add_argument("--config", help="pipeline config (JSON/YAML); defaults to logmel+linear+echo")
     ask.add_argument("--max-new-tokens", type=int, default=64, dest="max_new_tokens")
     ask.set_defaults(func=cmd_ask)
+
+    info = sub.add_parser("info", help="list registered components and version")
+    info.set_defaults(func=cmd_info)
+
+    ev = sub.add_parser("eval", help="evaluate a pipeline on a JSONL manifest")
+    ev.add_argument("--manifest", required=True, help="path to a JSONL SQA manifest")
+    ev.add_argument("--config", help="pipeline config (JSON/YAML)")
+    ev.set_defaults(func=cmd_eval)
 
     return parser
 
