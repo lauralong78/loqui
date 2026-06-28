@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from loqui.projectors.ops import gelu, glorot_uniform, layer_norm, linear, softmax
 from loqui.utils.seeding import default_rng
@@ -16,11 +17,18 @@ def test_softmax_is_shift_invariant():
     np.testing.assert_allclose(softmax(x), softmax(x + 10.0), atol=1e-12)
 
 
-def test_gelu_zero_and_monotonic():
+def test_gelu_zero_and_asymptotes():
     assert abs(gelu(np.array([0.0]))[0]) < 1e-12
-    xs = np.linspace(-3, 3, 50)
-    ys = gelu(xs)
-    assert np.all(np.diff(ys) > -1e-9)  # non-decreasing on this range
+    # GELU(x) -> x for large positive x, -> 0 for large negative x
+    assert gelu(np.array([8.0]))[0] == pytest.approx(8.0, abs=1e-3)
+    assert abs(gelu(np.array([-8.0]))[0]) < 1e-3
+
+
+def test_gelu_monotonic_for_nonnegative():
+    # GELU dips slightly negative around x ~= -0.75, so it is only monotonic
+    # for x >= 0.
+    xs = np.linspace(0, 4, 50)
+    assert np.all(np.diff(gelu(xs)) > 0)
 
 
 def test_layer_norm_zero_mean_unit_var():
