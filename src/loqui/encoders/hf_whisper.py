@@ -30,9 +30,7 @@ class WhisperEncoder(SpeechEncoder):
             import torch
             from transformers import WhisperFeatureExtractor, WhisperModel
         except ImportError as exc:  # pragma: no cover - exercised only without hf
-            raise ImportError(
-                "WhisperEncoder needs the 'hf' extra: pip install loqui[hf]"
-            ) from exc
+            raise ImportError("WhisperEncoder needs the 'hf' extra: pip install loqui[hf]") from exc
 
         self._torch = torch
         self.sample_rate = sample_rate
@@ -53,9 +51,7 @@ class WhisperEncoder(SpeechEncoder):
         if sample_rate != self.sample_rate:
             wave = resample(wave, sample_rate, self.sample_rate)
 
-        inputs = self._feature_extractor(
-            wave, sampling_rate=self.sample_rate, return_tensors="pt"
-        )
+        inputs = self._feature_extractor(wave, sampling_rate=self.sample_rate, return_tensors="pt")
         features = inputs.input_features.to(self.device)
         with self._torch.no_grad():
             hidden = self._model(features).last_hidden_state[0]

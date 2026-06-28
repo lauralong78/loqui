@@ -54,9 +54,7 @@ class SpeechQAPipeline:
         self.template = template or PromptTemplate()
 
     @classmethod
-    def from_config(
-        cls, config: "Union[PipelineConfig, dict, str, Path]"
-    ) -> "SpeechQAPipeline":
+    def from_config(cls, config: "Union[PipelineConfig, dict, str, Path]") -> "SpeechQAPipeline":
         """Build a pipeline from a config object, dict, or JSON/YAML file path."""
         from loqui.config import (
             PipelineConfig,

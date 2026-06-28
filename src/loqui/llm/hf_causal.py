@@ -30,9 +30,7 @@ class HFCausalLM(LanguageModel):
             import torch
             from transformers import AutoModelForCausalLM, AutoTokenizer
         except ImportError as exc:  # pragma: no cover - exercised only without hf
-            raise ImportError(
-                "HFCausalLM needs the 'hf' extra: pip install loqui[hf]"
-            ) from exc
+            raise ImportError("HFCausalLM needs the 'hf' extra: pip install loqui[hf]") from exc
 
         self._torch = torch
         self.device = device

@@ -57,4 +57,6 @@ class PromptTemplate:
         return self.template.format(prompt=body)
 
     def segments(self, question: str, *, speech_first: bool = True) -> List[PromptSegment]:
-        return split_on_placeholder(self.render(question, speech_first=speech_first), self.placeholder)
+        return split_on_placeholder(
+            self.render(question, speech_first=speech_first), self.placeholder
+        )

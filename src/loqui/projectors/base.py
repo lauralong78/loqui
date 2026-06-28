@@ -38,7 +38,5 @@ class ModalityProjector(ABC):
         if features.ndim != 2:
             raise ValueError(f"features must be 2-D; got shape {features.shape}")
         if features.shape[1] != self.input_dim:
-            raise ValueError(
-                f"expected input_dim={self.input_dim}, got {features.shape[1]}"
-            )
+            raise ValueError(f"expected input_dim={self.input_dim}, got {features.shape[1]}")
         return self.project(features)
