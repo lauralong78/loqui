@@ -1,6 +1,6 @@
 import numpy as np
 
-from loqui.fusion import merge_embeddings
+from loqui.embedding_merge import merge_embeddings
 from loqui.prompt.template import split_on_placeholder
 
 EMBED_DIM = 4
