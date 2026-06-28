@@ -42,3 +42,21 @@ def frame_signal(
     num_frames = 1 + (data.shape[0] - frame_length) // hop_length
     idx = np.arange(frame_length)[None, :] + hop_length * np.arange(num_frames)[:, None]
     return data[idx]
+
+
+def stft_magnitude(
+    waveform: Waveform,
+    n_fft: int = 400,
+    hop_length: int = 160,
+    *,
+    center: bool = True,
+) -> FloatMatrix:
+    """Magnitude short-time Fourier transform.
+
+    Returns an array of shape ``(num_frames, n_fft // 2 + 1)`` holding the
+    magnitude spectrum of each Hann-windowed frame.
+    """
+    frames = frame_signal(waveform, n_fft, hop_length, center=center)
+    windowed = frames * hann_window(n_fft)[None, :]
+    spectrum = np.fft.rfft(windowed, n=n_fft, axis=1)
+    return np.abs(spectrum)
