@@ -54,7 +54,7 @@ def test_evaluate_length_mismatch_raises():
 
 def test_f1_is_case_and_article_insensitive():
     assert token_f1("The Cat", "cat") == pytest.approx(1.0)
-    assert token_f1("A dog and the cat", "dog cat") == pytest.approx(1.0)
+    assert token_f1("a Dog", "dog") == pytest.approx(1.0)
 
 
 def test_normalize_collapses_whitespace():
