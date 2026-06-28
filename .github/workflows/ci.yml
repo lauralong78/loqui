@@ -55,3 +55,18 @@ jobs:
       - run: pip install -e ".[dev]"
       - name: pytest
         run: pytest --cov=loqui --cov-report=xml --cov-report=term-missing
+
+  extras:
+    name: extras (torch)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --upgrade pip
+      # CPU-only torch keeps this job fast; it is the only job that needs it.
+      - run: pip install torch --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -e ".[dev]"
+      - name: pytest (torch backend)
+        run: pytest tests/test_train_torch.py -v
