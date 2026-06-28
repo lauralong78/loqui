@@ -1,0 +1,15 @@
+[run]
+branch = True
+source = loqui
+omit =
+    # optional heavy backends are exercised in a separate extras job, not core CI
+    */loqui/encoders/hf_whisper.py
+    */loqui/llm/hf_causal.py
+    */loqui/train/*
+
+[report]
+exclude_lines =
+    pragma: no cover
+    raise NotImplementedError
+    if TYPE_CHECKING:
+    if __name__ == .__main__.:
