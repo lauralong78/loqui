@@ -55,3 +55,8 @@ def test_log_mel_dynamic_range_is_bounded():
     wave = _sine(300, 16_000, 0.5)
     feats = log_mel_spectrogram(wave)
     assert feats.max() - feats.min() <= 8.0 + 1e-6
+
+
+def test_frame_signal_empty_waveform():
+    frames = frame_signal(np.zeros(0), frame_length=64, hop_length=16)
+    assert frames.shape == (0, 64)
