@@ -7,7 +7,7 @@ Whisper-like defaults (25 ms windows, 10 ms hop, 80 mel bands at 16 kHz).
 
 from __future__ import annotations
 
-from typing import Optional
+from typing import Optional, Union
 
 import numpy as np
 
@@ -64,12 +64,12 @@ def stft_magnitude(
     return np.abs(spectrum)
 
 
-def hz_to_mel(hz: np.ndarray) -> np.ndarray:
+def hz_to_mel(hz: Union[np.ndarray, float]) -> np.ndarray:
     """Convert Hertz to the HTK mel scale."""
     return 2595.0 * np.log10(1.0 + np.asarray(hz, dtype=np.float64) / 700.0)
 
 
-def mel_to_hz(mel: np.ndarray) -> np.ndarray:
+def mel_to_hz(mel: Union[np.ndarray, float]) -> np.ndarray:
     """Inverse of :func:`hz_to_mel`."""
     return 700.0 * (10.0 ** (np.asarray(mel, dtype=np.float64) / 2595.0) - 1.0)
 

@@ -6,14 +6,17 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Optional, Sequence
+from typing import TYPE_CHECKING, Optional, Sequence
 
 from loqui.version import __version__
+
+if TYPE_CHECKING:
+    from loqui.pipeline import SpeechQAPipeline
 
 DEFAULT_SPEC = {"encoder": "logmel", "projector": "linear", "llm": "echo"}
 
 
-def _build_pipeline(config: Optional[str]):
+def _build_pipeline(config: Optional[str]) -> "SpeechQAPipeline":
     from loqui.pipeline import SpeechQAPipeline
 
     if config:
