@@ -38,3 +38,9 @@ def test_eval_on_manifest(tmp_path, capsys):
     assert main(["eval", "--manifest", str(manifest)]) == 0
     out = capsys.readouterr().out
     assert "exact_match" in out and "count" in out
+
+
+def test_ask_missing_file_returns_nonzero(capsys):
+    code = main(["ask", "--audio", "/no/such/file.wav", "-q", "hi"])
+    assert code == 1
+    assert "error" in capsys.readouterr().err
