@@ -47,16 +47,22 @@ class WindowQFormerProjector(ModalityProjector):
         d_model: int = 256,
         num_heads: int = 4,
         ffn_dim: Optional[int] = None,
+        window_frames: int = 50,
+        stride_frames: Optional[int] = None,
         seed: int = 0,
     ) -> None:
         if d_model % num_heads != 0:
             raise ValueError("d_model must be divisible by num_heads")
+        if window_frames < 1:
+            raise ValueError("window_frames must be >= 1")
         self._input_dim = input_dim
         self._output_dim = output_dim
         self.num_query = num_query
         self.d_model = d_model
         self.num_heads = num_heads
         self.ffn_dim = ffn_dim if ffn_dim is not None else 4 * d_model
+        self.window_frames = window_frames
+        self.stride_frames = stride_frames if stride_frames is not None else window_frames
 
         rng = default_rng(seed)
         scale = 1.0 / np.sqrt(d_model)
@@ -97,5 +103,16 @@ class WindowQFormerProjector(ModalityProjector):
         ff = linear(gelu(linear(x, self.w_ff1, self.b_ff1)), self.w_ff2, self.b_ff2)
         return layer_norm(x + ff)
 
+    def _window_starts(self, n_frames: int) -> range:
+        """Start indices of (possibly overlapping) analysis windows."""
+        if n_frames <= self.window_frames:
+            return range(1)  # a single window covers everything
+        last_start = n_frames - self.window_frames
+        return range(0, last_start + 1, self.stride_frames)
+
     def project(self, features: FloatMatrix) -> FloatMatrix:
-        return self._block(features)
+        tokens = [
+            self._block(features[start : start + self.window_frames])
+            for start in self._window_starts(features.shape[0])
+        ]
+        return np.concatenate(tokens, axis=0)
